@@ -1,0 +1,95 @@
+# 🐰 Pomo Bunny (PomoSync AI)
+
+![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-SQLAlchemy-003B57?style=for-the-badge&logo=sqlite&logoColor=white)
+![Pandas](https://img.shields.io/badge/Pandas-Analytics-150458?style=for-the-badge&logo=pandas&logoColor=white)
+![Chrome Extension](https://img.shields.io/badge/Chrome_Extension-Manifest_V3-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white)
+![Ollama](https://img.shields.io/badge/AI-Ollama_LLM_%2B_NLP-FF6F61?style=for-the-badge)
+
+**Pomo Bunny (PomoSync AI)** is a full-stack, AI-powered Pomodoro productivity workspace paired with a floating **Chrome Extension (Manifest V3)**. Unlike standard countdown timers, it uses a dual-engine AI architecture (local **Ollama LLM** + rule-based **Hybrid NLP** fallback) to break large goals into 25-minute actionable subtasks, estimates required Pomodoro cycles, tracks cross-tab browsing focus, and delivers personalized productivity coaching backed by **Pandas** analytics.
+
+**Live Demo:** [https://pomo-bunny.onrender.com/](https://pomo-bunny.onrender.com/)  
+ **Repository:** [https://github.com/ozdemirem18/Pomo-Bunny](https://github.com/ozdemirem18/Pomo-Bunny)
+
+---
+
+## Key Features
+
+- ** Dual-Engine AI Task Planner (`/api/ai/breakdown`):**
+  - Automatically detects locally running **Ollama** models via `/api/tags` and generates **Structured JSON** subtasks with estimated Pomodoro counts (`1–4 🍅`) and actionable focus tips (`💡`).
+  - Seamlessly falls back to a context-aware **Hybrid NLP Engine** when deployed in cloud environments (such as Render) without a local GPU/LLM server.
+- ** Data-Driven AI Focus Coach (`/api/ai/coach`):**
+  - Evaluates completed focus sessions, task completion ratios, and active study hours to compute a dynamic **Focus Score (0–100)** alongside personalized insights and next-step recommendations.
+- ** Pandas Productivity Analytics (`/api/analytics`):**
+  - Aggregates session logs using Pandas `DataFrame` grouping to calculate total focus duration, peak productivity hour windows, and top worked platforms/domains.
+- ** Cross-Tab Chrome Extension (`Manifest V3` & `Shadow DOM`):**
+  - Injects a draggable, style-isolated floating Pomodoro widget across all browser tabs without CSS conflicts.
+  - Powered by a background Service Worker (`chrome.alarms`) for accurate timing even when tabs are inactive, automatically syncing the active To-Do task and logging visited hostnames upon session completion.
+- ** Multi-Theme Glassmorphic Web Workspace:**
+  - Features **Sakura**, **Cream**, and **Dark Mode** themes, glassmorphism UI panels, `-5 / +5` minute time adjustments, cycle progress indicators, and a reactive custom SVG bunny mascot.
+
+---
+
+##  Tech Stack
+
+| Layer | Technologies |
+| :--- | :--- |
+| **Backend & API** | Python, FastAPI, Uvicorn, Pydantic, HTTPX |
+| **AI & Analytics** | Ollama (Local LLM), Structured JSON Prompting, Hybrid NLP Engine, Pandas |
+| **Database & ORM** | SQLite, SQLAlchemy ORM (with automatic schema migration) |
+| **Frontend** | HTML5, CSS3 (CSS Variables, Glassmorphism `backdrop-filter`, CSS Grid), Vanilla JavaScript (ES6+), Custom Inline SVG |
+| **Browser Extension** | Chrome Extension Manifest V3, Shadow DOM, `chrome.storage`, `chrome.alarms`, `chrome.tabs` |
+| **Deployment** | Git, GitHub, Render Cloud Web Service |
+
+---
+
+## Project Structure
+
+```text
+POMODORO/
+├── backend/
+│   ├── main.py              # FastAPI application, SQLAlchemy models, AI endpoints & Pandas analytics
+│   └── requirements.txt     # Python dependencies
+├── frontend/
+│   ├── index.html           # Multi-theme Pomodoro workspace, To-Do list & AI Coach UI
+│   └── arkaplan.png         # Custom workspace background illustration
+├── extensions/
+│   ├── manifest.json        # Chrome Extension Manifest V3 permissions & scripts
+│   ├── background.js        # Background service worker, alarm scheduler & session sync
+│   └── content.js           # Shadow DOM floating timer widget & active task polling
+├── .gitignore
+└── README.md
+
+
+API ENDPOINTS
+Method, Endpoint, Description
+GET,/ or /app, Serves the main web workspace interface
+GET, /api/ai/status, Checks active AI engine (Ollama LLM auto-discovery or Hybrid NLP)
+POST, /api/ai/breakdown, Splits a high-level goal into 25-min tasks with Pomodoro estimates & tips
+GET, /api/ai/coach,Generates a 0–100 Focus Score and personalized coaching feedback
+GET, /api/analytics,"Returns total focus minutes, peak productivity hour, and top platforms"
+GET / POST, /api/tasks, Lists or creates To-Do tasks
+PATCH, /api/tasks/{id}/select, Sets a task as the active focus target across web & extension
+PATCH, /api/tasks/{id}/toggle, Marks a task as completed or active
+DELETE, /api/tasks/{id}, Deletes a task
+POST, api/sessions, Logs a completed Pomodoro focus session
+
+
+
+
+Clone the RepositoryBashgit clone [https://github.com/ozdemirem18/Pomo-Bunny.git](https://github.com/ozdemirem18/Pomo-Bunny.git)
+cd Pomo-Bunny
+2. Run the FastAPI BackendBashcd backend
+python -m venv venv
+
+# Windows:
+.\venv\Scripts\activate
+# macOS/Linux:
+source venv/bin/activate
+
+pip install -r requirements.txt
+uvicorn main:app --port 8000
+Open http://127.0.0.1:8000/app in your browser.3. (Optional) Enable Local Ollama LLMTo switch from the cloud-ready Hybrid NLP engine to a local LLM, ensure Ollama is installed and running with any chat model (e.g., llama3.2, qwen2.5, or mistral):Bashollama run llama3.2
+The backend will automatically detect the active model on http://localhost:11434.4. Load the Chrome ExtensionOpen Chrome and navigate to chrome://extensions/.Enable Developer mode in the top-right corner.Click Load unpacked and select the extensions/ folder from this repository.Refresh any open browser tab to see the floating Pomo Bunny widget in the bottom-right corner.👩‍💻 Authorİrem Özdemir — Software Engineer (Python, Backend Development & AI)LinkedIn: linkedin.com/in/iremozdemir18GitHub: github.com/ozdemirem18
+---
