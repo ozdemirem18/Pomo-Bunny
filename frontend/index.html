@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pomo Bunny</title>
+  <link rel="icon" type="image/png" href="/static/favicon.png" />
+  
+  <style>
+    :root {
+      --bg: #fde6ee;
+      --card-bg: rgba(255, 249, 250, 0.86);
+      --panel-bg: rgba(255, 252, 247, 0.85);
+      --accent: #d45d79;
+      --accent-soft: rgba(251, 207, 232, 0.55);
+      --text: #6d433b;
+      --btn-text: #ffffff;
+      --border: #d98296;
+    }
+    body.cream {
+      --bg: #fef9e7;
+      --card-bg: rgba(255, 253, 245, 0.88);
+      --panel-bg: rgba(255, 253, 245, 0.86);
+      --accent: #b87a56;
+      --accent-soft: rgba(253, 230, 138, 0.45);
+      --text: #5c3a2e;
+      --btn-text: #ffffff;
+      --border: #cfa07e;
+    }
+    body.dark {
+      --bg: #2a1f2d;
+      --card-bg: rgba(45, 34, 48, 0.88);
+      --panel-bg: rgba(45, 34, 48, 0.86);
+      --accent: #f48fb1;
+      --accent-soft: rgba(244, 143, 177, 0.22);
+      --text: #fce4ec;
+      --btn-text: #2a1f2d;
+      --border: #ad6880;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background-color: var(--bg);
+      background-image: url("/static/arkaplan.png");
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      background-attachment: fixed;
+      background-size: cover;
+      color: var(--text);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      padding: 18px;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    .layout {
+      width: 100%;
+      max-width: 880px;
+      display: grid;
+      grid-template-columns: 310px 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+    @media (max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    /* SOL KART: POMO BUNNY SAYAÇ */
+    .timer-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 22px 20px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(109, 67, 59, 0.12);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .brand {
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+      color: var(--accent);
+    }
+    .mode-tabs {
+      display: inline-flex;
+      background: var(--accent-soft);
+      border-radius: 999px;
+      padding: 3px;
+      margin: 0 auto 10px auto;
+    }
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .mode-tab.active {
+      background: var(--accent);
+      color: var(--btn-text);
+    }
+
+    .active-focus-badge {
+      background: var(--accent-soft);
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      margin: 8px 0;
+    }
+
+    .timer-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 6px 0;
+    }
+    .adj-btn {
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .adj-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .timer {
+      font-size: 46px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 1px;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 6px 0 14px 0;
+    }
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+    }
+    .dot.filled { background: var(--accent); }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 14px;
+    }
+    .main-btn {
+      background: var(--accent);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 999px;
+      padding: 10px 26px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .sec-btn {
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .theme-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1.5px dashed var(--border);
+      padding-top: 12px;
+    }
+    .pill {
+      border: 1.5px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: var(--accent);
+      color: var(--btn-text);
+      border-color: var(--accent);
+    }
+
+    /* SAĞ PANEL: TO-DO LIST & AI KOÇ */
+    .todo-panel {
+      background: var(--panel-bg);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 2px solid var(--border);
+      border-radius: 26px;
+      padding: 20px 22px;
+      box-shadow: 0 10px 28px rgba(109, 67, 59, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .panel-header h2 { font-size: 17px; font-weight: 900; }
+
+    .ai-status-badge {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      border: 1.5px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 8px;
+    }
+    input, select {
+      background: rgba(255, 255, 255, 0.78);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+    body.dark input, body.dark select {
+      background: rgba(30, 22, 33, 0.78);
+    }
+    input { flex: 1; }
+    .add-btn {
+      background: var(--accent);
+      color: var(--btn-text);
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ai-btn {
+      background: #e16b8c;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .task-list {
+      flex: 1;
+      max-height: 210px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-right: 4px;
+    }
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1.5px solid var(--border);
+      border-radius: 13px;
+      padding: 9px 12px;
+    }
+    body.dark .task-item {
+      background: rgba(35, 26, 38, 0.68);
+    }
+    .task-item.active-task {
+      border-width: 2.5px;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .task-item.completed { opacity: 0.6; }
+    .task-item.completed .task-title { text-decoration: line-through; }
+
+    .task-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+    }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      margin-top: 1px;
+      border-radius: 6px;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 12px;
+      background: var(--card-bg);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-box.checked {
+      background: var(--accent);
+      color: var(--btn-text);
+    }
+    .task-title { font-size: 13.5px; font-weight: 700; }
+    .task-tip { font-size: 11px; opacity: 0.85; margin-top: 2px; font-weight: 600; }
+
+    .task-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .pomo-count {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--accent-soft);
+      padding: 3px 7px;
+      border-radius: 8px;
+    }
+    .select-btn {
+      border: 1.5px solid var(--accent);
+      background: transparent;
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .select-btn.selected {
+      background: var(--accent);
+      color: var(--btn-text);
+    }
+    .del-btn {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    /* AI ODAK KOÇU KARTI */
+    .coach-card {
+      background: var(--accent-soft);
+      border: 1.5px dashed var(--accent);
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+    }
+    .coach-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+    }
+    .coach-title { font-size: 12.5px; font-weight: 900; }
+    .coach-score {
+      font-size: 11px;
+      font-weight: 800;
+      background: var(--accent);
+      color: var(--btn-text);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .coach-text { font-size: 11.5px; line-height: 1.4; font-weight: 600; }
+    .coach-rec { font-size: 11.5px; line-height: 1.4; font-weight: 800; margin-top: 4px; }
+
+    /* ALT İSTATİSTİK ŞERİDİ */
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      border-top: 1.5px dashed var(--border);
+      padding-top: 10px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.62);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 7px;
+      text-align: center;
+    }
+    body.dark .stat-box { background: rgba(35, 26, 38, 0.62); }
+    .stat-val { font-size: 14px; font-weight: 900; }
+    .stat-lbl { font-size: 10px; font-weight: 700; opacity: 0.8; margin-top: 1px; }
+
+    /* FOOTER (ALT BİLGİ) */
+    .site-footer {
+      text-align: center;
+      color: #9e6870;
+      background: rgba(255, 249, 250, 0.78);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(217, 130, 150, 0.45);
+      border-radius: 16px;
+      padding: 8px 22px;
+      line-height: 1.5;
+    }
+    body.dark .site-footer {
+      color: #f8bbd0;
+      background: rgba(45, 34, 48, 0.78);
+      border-color: rgba(173, 104, 128, 0.45);
+    }
+    .site-footer .made-with {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .site-footer .copyright {
+      font-size: 12.5px;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <!-- SOL: BÜYÜK POMO BUNNY SAYAÇ -->
+    <div class="timer-card">
+      <div>
+        <div class="brand">pomo bunny</div>
+        <div class="mode-tabs">
+          <button class="mode-tab active" id="focusTab">Odak</button>
+          <button class="mode-tab" id="breakTab">Mola</button>
+        </div>
+
+        <div style="margin: 4px 0;">
+          <svg width="92" height="76" viewBox="0 0 120 100" fill="none">
+            <path d="M44 44 C38 14, 52 10, 56 42" fill="#FFFDF9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M46 41 C41 18, 50 14, 53 39" fill="#ffb3c6" />
+            <path d="M64 42 C68 10, 82 14, 76 44" fill="#FFFDF9" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+            <path d="M66 39 C69 14, 78 18, 73 41" fill="#ffb3c6" />
+            <ellipse cx="60" cy="54" rx="22" ry="18" fill="#FFFDF9" stroke="currentColor" stroke-width="4"/>
+            <g id="eyes-awake">
+              <path d="M49 50 L54 53" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M71 50 L66 53" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="51" cy="55" r="2" fill="currentColor"/>
+              <circle cx="69" cy="55" r="2" fill="currentColor"/>
+            </g>
+            <g id="eyes-sleep" style="display:none;">
+              <path d="M47 54 Q51 57 55 54" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <path d="M65 54 Q69 57 73 54" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+              <text x="84" y="34" fill="currentColor" font-size="14" font-weight="800">zZ</text>
+            </g>
+            <path d="M58 58 Q60 60 62 58" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+            <rect x="34" y="62" width="52" height="32" rx="6" fill="#FFFDF9" stroke="currentColor" stroke-width="4"/>
+            <path d="M60 83 C60 83 51 77 51 72 C51 69 54 67 57 69 C59 70 60 72 60 72 C60 72 61 70 63 69 C66 67 69 69 69 72 C69 77 60 83 60 83 Z" fill="#e85d75" stroke="currentColor" stroke-width="3"/>
+          </svg>
+        </div>
+
+        <div class="active-focus-badge" id="activeTaskLabel">Genel Çalışma</div>
+
+        <div class="timer-row">
+          <button class="adj-btn" id="minusBtn">-5</button>
+          <div class="timer" id="timeDisplay">25:00</div>
+          <button class="adj-btn" id="plusBtn">+5</button>
+        </div>
+
+        <div class="dots" id="dots">
+          <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        </div>
+
+        <div class="controls">
+          <button class="main-btn" id="toggleBtn">Başlat</button>
+          <button class="sec-btn" id="testBtn" title="5 Saniyelik Test">⚡5s</button>
+          <button class="sec-btn" id="resetBtn">↺</button>
+        </div>
+      </div>
+
+      <div class="theme-bar">
+        <div style="display:flex; gap:6px;">
+          <button class="pill active" id="sakuraBtn">sakura</button>
+          <button class="pill" id="creamBtn">cream</button>
+        </div>
+        <button class="pill" id="darkBtn">☀️</button>
+      </div>
+    </div>
+
+    <!-- SAĞ: TO-DO LIST, AI PLANLAYICI & AI KOÇ -->
+    <div class="todo-panel">
+      <div class="panel-header">
+        <h2>📋 AI Odak Görev Listesi</h2>
+        <span class="ai-status-badge" id="aiStatusBadge">⏳ AI Kontrol Ediliyor...</span>
+      </div>
+
+      <!-- Yeni Görev Ekle -->
+      <div class="input-group">
+        <input type="text" id="newTaskInput" placeholder="Manuel görev ekle..." />
+        <select id="estPomoSelect" title="Hedef Pomodoro">
+          <option value="1">1 🍅</option>
+          <option value="2">2 🍅</option>
+          <option value="3">3 🍅</option>
+          <option value="4">4 🍅</option>
+        </select>
+        <button class="add-btn" id="addTaskBtn">+ Ekle</button>
+      </div>
+
+      <!-- AI ile Hedef Böl & Süre Tahmin Et -->
+      <div class="input-group">
+        <input type="text" id="aiGoalInput" placeholder="Hedef yaz (örn: FastAPI JWT öğren veya e-YDS kelime)..." />
+        <button class="ai-btn" id="aiBreakBtn">✨ AI Planla</button>
+      </div>
+
+      <!-- Görev Listesi -->
+      <div class="task-list" id="taskList"></div>
+
+      <!-- Kişisel AI Odak Koçu -->
+      <div class="coach-card">
+        <div class="coach-header">
+          <span class="coach-title">🐰✨ AI Odak Koçu Analizi</span>
+          <div style="display:flex; gap:6px; align-items:center;">
+            <span class="coach-score" id="coachScore">Skor: --/100</span>
+            <button class="select-btn" id="refreshCoachBtn">Yenile</button>
+          </div>
+        </div>
+        <div class="coach-text" id="coachInsight">Verilerin analiz ediliyor...</div>
+        <div class="coach-rec" id="coachRec"></div>
+      </div>
+
+      <!-- Pandas Analitik Özeti -->
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-val" id="statMinutes">0 dk</div>
+          <div class="stat-lbl">Toplam Odak</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statPeak">-</div>
+          <div class="stat-lbl">En Verimli Saat</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" id="statSite">-</div>
+          <div class="stat-lbl">En Çok Çalışılan</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="made-with">Made with °ʚ♡ɞ°</div>
+    <div class="copyright">© 2026 İrem. All rights reserved.</div>
+  </footer>
+
+  <script>
+    const API = "http://127.0.0.1:8000/api";
+    let mode = "focus";
+    let focusMinutes = 25;
+    let breakMinutes = 5;
+    let remainingSeconds = 25 * 60;
+    let isRunning = false;
+    let intervalId = null;
+    let completedCycles = 0;
+    let activeTaskTitle = "Genel Çalışma";
+
+    const timeDisplay = document.getElementById("timeDisplay");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const minusBtn = document.getElementById("minusBtn");
+    const plusBtn = document.getElementById("plusBtn");
+    const activeTaskLabel = document.getElementById("activeTaskLabel");
+
+    function updateTimerUI() {
+      const m = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+      const s = String(remainingSeconds % 60).padStart(2, "0");
+      timeDisplay.textContent = `${m}:${s}`;
+      toggleBtn.textContent = isRunning ? "Duraklat" : "Başlat";
+      minusBtn.disabled = isRunning;
+      plusBtn.disabled = isRunning;
+
+      document.getElementById("focusTab").classList.toggle("active", mode === "focus");
+      document.getElementById("breakTab").classList.toggle("active", mode === "break");
+      document.getElementById("eyes-awake").style.display = mode === "focus" ? "inline" : "none";
+      document.getElementById("eyes-sleep").style.display = mode === "break" ? "inline" : "none";
+
+      document.querySelectorAll("#dots .dot").forEach((dot, i) => {
+        dot.classList.toggle("filled", i < completedCycles);
+      });
+    }
+
+    async function finishTimer() {
+      clearInterval(intervalId);
+      isRunning = false;
+
+      if (mode === "focus") {
+        await fetch(`${API}/sessions`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            task_name: activeTaskTitle,
+            duration_minutes: focusMinutes,
+            site_url: "web-dashboard"
+          })
+        });
+        completedCycles = (completedCycles % 4) + 1;
+        mode = "break";
+        remainingSeconds = breakMinutes * 60;
+        await loadTasks();
+        await loadAnalytics();
+        await loadCoach();
+      } else {
+        mode = "focus";
+        remainingSeconds = focusMinutes * 60;
+      }
+      updateTimerUI();
+    }
+
+    toggleBtn.onclick = () => {
+      if (isRunning) {
+        clearInterval(intervalId);
+        isRunning = false;
+      } else {
+        isRunning = true;
+        intervalId = setInterval(() => {
+          remainingSeconds--;
+          if (remainingSeconds <= 0) finishTimer();
+          else updateTimerUI();
+        }, 1000);
+      }
+      updateTimerUI();
+    };
+
+    document.getElementById("testBtn").onclick = () => {
+      if (isRunning) clearInterval(intervalId);
+      remainingSeconds = 5;
+      isRunning = true;
+      updateTimerUI();
+      intervalId = setInterval(() => {
+        remainingSeconds--;
+        if (remainingSeconds <= 0) finishTimer();
+        else updateTimerUI();
+      }, 1000);
+    };
+
+    document.getElementById("resetBtn").onclick = () => {
+      clearInterval(intervalId);
+      isRunning = false;
+      remainingSeconds = (mode === "focus" ? focusMinutes : breakMinutes) * 60;
+      updateTimerUI();
+    };
+
+    minusBtn.onclick = () => {
+      if (isRunning) return;
+      if (mode === "focus") {
+        focusMinutes = Math.max(1, focusMinutes - 5);
+        remainingSeconds = focusMinutes * 60;
+      } else {
+        breakMinutes = Math.max(1, breakMinutes - 5);
+        remainingSeconds = breakMinutes * 60;
+      }
+      updateTimerUI();
+    };
+
+    plusBtn.onclick = () => {
+      if (isRunning) return;
+      if (mode === "focus") {
+        focusMinutes = Math.min(120, focusMinutes + 5);
+        remainingSeconds = focusMinutes * 60;
+      } else {
+        breakMinutes = Math.min(60, breakMinutes + 5);
+        remainingSeconds = breakMinutes * 60;
+      }
+      updateTimerUI();
+    };
+
+    document.getElementById("focusTab").onclick = () => {
+      clearInterval(intervalId); isRunning = false; mode = "focus";
+      remainingSeconds = focusMinutes * 60; updateTimerUI();
+    };
+    document.getElementById("breakTab").onclick = () => {
+      clearInterval(intervalId); isRunning = false; mode = "break";
+      remainingSeconds = breakMinutes * 60; updateTimerUI();
+    };
+
+    document.getElementById("sakuraBtn").onclick = () => {
+      document.body.classList.remove("cream");
+      document.getElementById("sakuraBtn").classList.add("active");
+      document.getElementById("creamBtn").classList.remove("active");
+    };
+    document.getElementById("creamBtn").onclick = () => {
+      document.body.classList.add("cream");
+      document.getElementById("creamBtn").classList.add("active");
+      document.getElementById("sakuraBtn").classList.remove("active");
+    };
+    document.getElementById("darkBtn").onclick = (e) => {
+      document.body.classList.toggle("dark");
+      e.target.textContent = document.body.classList.contains("dark") ? "🌙" : "☀️";
+    };
+
+    async function loadAIStatus() {
+      const badge = document.getElementById("aiStatusBadge");
+      try {
+        const res = await fetch(`${API}/ai/status`);
+        const data = await res.json();
+        badge.textContent = data.engine === "ollama"
+          ? `🟢 ${data.label}`
+          : `🟡 ${data.label}`;
+      } catch {
+        badge.textContent = "🔴 Bağlantı Yok";
+      }
+    }
+
+    async function loadTasks() {
+      const res = await fetch(`${API}/tasks`);
+      const tasks = await res.json();
+      const listEl = document.getElementById("taskList");
+      listEl.innerHTML = "";
+
+      const active = tasks.find(t => t.is_active && !t.is_completed);
+      activeTaskTitle = active ? active.title : "Genel Çalışma";
+      activeTaskLabel.textContent = activeTaskTitle;
+
+      tasks.forEach(task => {
+        const row = document.createElement("div");
+        row.className = `task-item ${task.is_active && !task.is_completed ? "active-task" : ""} ${task.is_completed ? "completed" : ""}`;
+
+        row.innerHTML = `
+          <div class="task-left">
+            <div class="check-box ${task.is_completed ? "checked" : ""}">${task.is_completed ? "✓" : ""}</div>
+            <div>
+              <div class="task-title">${task.title}</div>
+              ${task.ai_tip ? `<div class="task-tip">💡 ${task.ai_tip}</div>` : ""}
+            </div>
+          </div>
+          <div class="task-actions">
+            <span class="pomo-count">${task.completed_pomodoros}/${task.estimated_pomodoros} 🍅</span>
+            ${!task.is_completed ? `<button class="select-btn ${task.is_active ? "selected" : ""}">${task.is_active ? "Odakta" : "Seç"}</button>` : ""}
+            <button class="del-btn" title="Sil">×</button>
+          </div>
+        `;
+
+        row.querySelector(".check-box").onclick = async (e) => {
+          e.stopPropagation();
+          await fetch(`${API}/tasks/${task.id}/toggle`, { method: "PATCH" });
+          loadTasks();
+          loadCoach();
+        };
+
+        const selectBtn = row.querySelector(".select-btn");
+        if (selectBtn) {
+          selectBtn.onclick = async () => {
+            await fetch(`${API}/tasks/${task.id}/select`, { method: "PATCH" });
+            loadTasks();
+          };
+        }
+
+        row.querySelector(".del-btn").onclick = async () => {
+          await fetch(`${API}/tasks/${task.id}`, { method: "DELETE" });
+          loadTasks();
+        };
+
+        listEl.appendChild(row);
+      });
+    }
+
+    async function addTask() {
+      const input = document.getElementById("newTaskInput");
+      const est = parseInt(document.getElementById("estPomoSelect").value, 10);
+      if (!input.value.trim()) return;
+
+      await fetch(`${API}/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: input.value.trim(), estimated_pomodoros: est })
+      });
+      input.value = "";
+      loadTasks();
+    }
+
+    document.getElementById("addTaskBtn").onclick = addTask;
+    document.getElementById("newTaskInput").addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    document.getElementById("aiBreakBtn").onclick = async () => {
+      const input = document.getElementById("aiGoalInput");
+      const btn = document.getElementById("aiBreakBtn");
+      if (!input.value.trim()) return;
+
+      btn.textContent = "AI Düşünüyor...";
+      btn.disabled = true;
+      await fetch(`${API}/ai/breakdown`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ goal: input.value.trim(), add_to_list: true })
+      });
+      input.value = "";
+      btn.textContent = "✨ AI Planla";
+      btn.disabled = false;
+      loadTasks();
+      loadCoach();
+    };
+
+    async function loadCoach() {
+      const insightEl = document.getElementById("coachInsight");
+      const recEl = document.getElementById("coachRec");
+      const scoreEl = document.getElementById("coachScore");
+      insightEl.textContent = "AI verilerini yorumluyor...";
+      try {
+        const res = await fetch(`${API}/ai/coach`);
+        const data = await res.json();
+        scoreEl.textContent = `Odak Skoru: ${data.score}/100`;
+        insightEl.textContent = data.insight;
+        recEl.textContent = `👉 ${data.recommendation}`;
+      } catch {
+        insightEl.textContent = "AI koçuna şu an ulaşılamıyor.";
+      }
+    }
+
+    document.getElementById("refreshCoachBtn").onclick = loadCoach;
+
+    async function loadAnalytics() {
+      const res = await fetch(`${API}/analytics`);
+      const data = await res.json();
+      document.getElementById("statMinutes").textContent = `${data.total_minutes} dk`;
+      document.getElementById("statPeak").textContent = data.peak_hour;
+      document.getElementById("statSite").textContent = data.top_sites.length ? data.top_sites[0].site : "-";
+    }
+
+    updateTimerUI();
+    loadAIStatus();
+    loadTasks();
+    loadAnalytics();
+    loadCoach();
+  </script>
+</body>
+</html>
